@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Tareas - Colores Full</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; padding-top: 50px; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        /* COLORES INTENSOS PARA LAS FILAS */
+        .fila-alta { background-color: #ff4d4d !important; color: white !important; }
+        .fila-media { background-color: #ffcc00 !important; color: #212529 !important; }
+        .fila-baja { background-color: #2ecc71 !important; color: white !important; }
+
+        /* COLORES PARA EL TEXTO DE PRIORIDAD */
+        .text-alta { color: #b30000; font-weight: 800; }
+        .text-media { color: #856404; font-weight: 800; }
+        .text-baja { color: #155724; font-weight: 800; }
+
+        .fw-bold { font-weight: 700; }
+        .select-personalizado { font-weight: bold; border: 2px solid #333; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container">
+        <div class="card p-4">
+            <h2 class="text-center mb-4 text-primary fw-bold">GESTIÓN DE TAREAS UGB</h2>
+
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-dark">¿Qué tarea agregarás?</label>
+                    <input type="text" v-model="nuevaTarea" class="form-control form-control-lg" placeholder="Ej: Proyecto de Redes" @keyup.enter="agregar">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-dark">Prioridad:</label>
+                    <select v-model="prioridad" :class="['form-select form-select-lg', obtenerClaseTexto(prioridad)]">
+                        <option value="" disabled>Seleccione...</option>
+                        <option value="Alta" class="text-alta">🔴 Alta</option>
+                        <option value="Media" class="text-media">🟡 Media</option>
+                        <option value="Baja" class="text-baja">🟢 Baja</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button @click="agregar" class="btn btn-primary btn-lg w-100 fw-bold" :disabled="!nuevaTarea || !prioridad">
+                        AGREGAR TAREA
+                    </button>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-dark text-center">
+                        <tr>
+                            <th>#</th>
+                            <th>Tarea</th>
+                            <th>Nivel de Prioridad</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(t, i) in lista" :key="i" :class="obtenerClaseFila(t.nivel)">
+                            <td class="text-center fw-bold">{{ i + 1 }}</td>
+                            <td class="fw-bold text-uppercase">{{ t.nombre }}</td>
+                            <td>
+                                <select v-model="t.nivel" class="form-select fw-bold select-personalizado">
+                                    <option value="Alta">🔴 Alta</option>
+                                    <option value="Media">🟡 Media</option>
+                                    <option value="Baja">🟢 Baja</option>
+                                </select>
+                            </td>
+                            <td class="text-center">
+                                <button @click="eliminar(i)" class="btn btn-dark btn-sm fw-bold">ELIMINAR</button>
+                            </td>
+                        </tr>
+                        <tr v-if="lista.length === 0">
+                            <td colspan="4" class="text-center text-muted py-5 fw-bold">
+                                No hay tareas pendientes hoy.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const nuevaTarea = ref("");
+                const prioridad = ref("");
+                const lista = ref([]);
+
+                const agregar = () => {
+                    if (nuevaTarea.value.trim() && prioridad.value) {
+                        lista.value.push({ nombre: nuevaTarea.value, nivel: prioridad.value });
+                        nuevaTarea.value = "";
+                        prioridad.value = "";
+                    }
+                };
+
+                const eliminar = (index) => { lista.value.splice(index, 1); };
+
+                // Funciones para colores dinámicos
+                const obtenerClaseFila = (nivel) => {
+                    if (nivel === 'Alta') return 'fila-alta';
+                    if (nivel === 'Media') return 'fila-media';
+                    if (nivel === 'Baja') return 'fila-baja';
+                    return '';
+                };
+
+                const obtenerClaseTexto = (nivel) => {
+                    if (nivel === 'Alta') return 'text-alta';
+                    if (nivel === 'Media') return 'text-media';
+                    if (nivel === 'Baja') return 'text-baja';
+                    return '';
+                };
+
+                return { nuevaTarea, prioridad, lista, agregar, eliminar, obtenerClaseFila, obtenerClaseTexto };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
